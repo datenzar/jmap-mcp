@@ -16,6 +16,13 @@ All notable changes to this project are documented here. The format follows
 - Keywords: `update_emails` adds and removes keywords (`add_keywords`, `remove_keywords`), such as
   the `$label:<name>` tags of Stalwart's webmail; `search_emails` filters on them (`keyword`,
   `not_keyword`); summaries and messages list them.
+- Static bearer token for the local mode, such as a Stalwart API key: `JMAP_MCP_TOKEN` or
+  `--token-file`, with `--session-url` (a session URL or an email address to discover it from). The
+  session is opened at start and the account is named after its username.
+
+### Removed
+
+- `--dev-token` and `--dev-session-url`, replaced by the static token options above.
 
 ### Fixed
 
