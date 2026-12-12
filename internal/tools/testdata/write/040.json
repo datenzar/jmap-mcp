@@ -6,123 +6,42 @@
   "request": {
     "using": [
       "urn:ietf:params:jmap:core",
-      "urn:ietf:params:jmap:mail",
       "urn:ietf:params:jmap:submission"
     ],
     "methodCalls": [
       [
-        "Email/set",
+        "Identity/get",
         {
-          "accountId": "c",
-          "create": {
-            "draft": {
-              "mailboxIds": {
-                "d": true
-              },
-              "keywords": {
-                "$draft": true,
-                "$seen": true
-              },
-              "from": [
-                {
-                  "name": "alice@example.test",
-                  "email": "alice@example.test"
-                }
-              ],
-              "to": [
-                {
-                  "name": "Bob",
-                  "email": "bob@example.test"
-                }
-              ],
-              "subject": "Lunch?",
-              "sentAt": "2026-10-20T12:00:00Z",
-              "bodyValues": {
-                "body": {
-                  "value": "Noon?",
-                  "isTruncated": false
-                }
-              },
-              "textBody": [
-                {
-                  "partId": "body",
-                  "type": "text/plain"
-                }
-              ]
-            }
-          }
+          "accountId": "c"
         },
         "0"
-      ],
-      [
-        "EmailSubmission/set",
-        {
-          "accountId": "c",
-          "create": {
-            "send": {
-              "identityId": "b",
-              "emailId": "#draft"
-            }
-          },
-          "onSuccessUpdateEmail": {
-            "#send": {
-              "keywords/$draft": null,
-              "mailboxIds/d": null,
-              "mailboxIds/e": true
-            }
-          }
-        },
-        "1"
       ]
     ]
   },
   "response": {
     "methodResponses": [
       [
-        "Email/set",
+        "Identity/get",
         {
           "accountId": "c",
-          "oldState": "sbi",
-          "newState": "sbm",
-          "created": {
-            "draft": {
-              "id": "baaaaaai",
-              "threadId": "i",
-              "blobId": "caxa97zuqbmlmh7twdzjwtbkt3yvzu3jw2y19kr0qgtqjs0rp7damaqaba",
-              "size": 316
+          "state": "sae",
+          "list": [
+            {
+              "id": "b",
+              "name": "alice@example.test",
+              "email": "alice@example.test",
+              "replyTo": null,
+              "bcc": null,
+              "textSignature": "",
+              "htmlSignature": "",
+              "mayDelete": true
             }
-          }
+          ],
+          "notFound": []
         },
         "0"
-      ],
-      [
-        "EmailSubmission/set",
-        {
-          "accountId": "c",
-          "newState": "sae",
-          "created": {
-            "send": {
-              "id": "b",
-              "sendAt": "2026-12-12T09:09:54Z",
-              "undoStatus": "pending"
-            }
-          }
-        },
-        "1"
-      ],
-      [
-        "Email/set",
-        {
-          "accountId": "c",
-          "oldState": "sbm",
-          "newState": "sbq",
-          "updated": {
-            "baaaaaai": null
-          }
-        },
-        "1"
       ]
     ],
-    "sessionState": "fd3f0c5e"
+    "sessionState": "be4b0c20"
   }
 }

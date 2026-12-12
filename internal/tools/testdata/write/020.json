@@ -10,9 +10,16 @@
     ],
     "methodCalls": [
       [
-        "Mailbox/get",
+        "Mailbox/set",
         {
-          "accountId": "c"
+          "accountId": "c",
+          "create": {
+            "new": {
+              "name": "2026",
+              "parentId": "h",
+              "isSubscribed": true
+            }
+          }
         },
         "0"
       ]
@@ -21,171 +28,17 @@
   "response": {
     "methodResponses": [
       [
-        "Mailbox/get",
+        "Mailbox/set",
         {
           "accountId": "c",
-          "state": "sa2",
-          "list": [
-            {
-              "id": "c",
-              "name": "Junk Mail",
-              "parentId": null,
-              "role": "junk",
-              "sortOrder": 0,
-              "isSubscribed": true,
-              "totalEmails": 0,
-              "unreadEmails": 0,
-              "totalThreads": 0,
-              "unreadThreads": 0,
-              "myRights": {
-                "mayReadItems": true,
-                "mayAddItems": true,
-                "mayRemoveItems": true,
-                "maySetSeen": true,
-                "maySetKeywords": true,
-                "mayCreateChild": true,
-                "mayRename": true,
-                "maySubmit": true,
-                "mayDelete": true,
-                "mayShare": true,
-                "maySetMetadata": true
-              }
-            },
-            {
-              "id": "b",
-              "name": "Deleted Items",
-              "parentId": null,
-              "role": "trash",
-              "sortOrder": 0,
-              "isSubscribed": true,
-              "totalEmails": 0,
-              "unreadEmails": 0,
-              "totalThreads": 0,
-              "unreadThreads": 0,
-              "myRights": {
-                "mayReadItems": true,
-                "mayAddItems": true,
-                "mayRemoveItems": true,
-                "maySetSeen": true,
-                "maySetKeywords": true,
-                "mayCreateChild": true,
-                "mayRename": true,
-                "maySubmit": true,
-                "mayDelete": true,
-                "mayShare": true,
-                "maySetMetadata": true
-              }
-            },
-            {
-              "id": "a",
-              "name": "Inbox",
-              "parentId": null,
-              "role": "inbox",
-              "sortOrder": 0,
-              "isSubscribed": true,
-              "totalEmails": 5,
-              "unreadEmails": 5,
-              "totalThreads": 4,
-              "unreadThreads": 4,
-              "myRights": {
-                "mayReadItems": true,
-                "mayAddItems": true,
-                "mayRemoveItems": true,
-                "maySetSeen": true,
-                "maySetKeywords": true,
-                "mayCreateChild": true,
-                "mayRename": true,
-                "maySubmit": true,
-                "mayDelete": true,
-                "mayShare": true,
-                "maySetMetadata": true
-              }
-            },
-            {
-              "id": "d",
-              "name": "Drafts",
-              "parentId": null,
-              "role": "drafts",
-              "sortOrder": 0,
-              "isSubscribed": true,
-              "totalEmails": 0,
-              "unreadEmails": 0,
-              "totalThreads": 0,
-              "unreadThreads": 0,
-              "myRights": {
-                "mayReadItems": true,
-                "mayAddItems": true,
-                "mayRemoveItems": true,
-                "maySetSeen": true,
-                "maySetKeywords": true,
-                "mayCreateChild": true,
-                "mayRename": true,
-                "maySubmit": true,
-                "mayDelete": true,
-                "mayShare": true,
-                "maySetMetadata": true
-              }
-            },
-            {
-              "id": "e",
-              "name": "Sent Items",
-              "parentId": null,
-              "role": "sent",
-              "sortOrder": 0,
-              "isSubscribed": true,
-              "totalEmails": 0,
-              "unreadEmails": 0,
-              "totalThreads": 0,
-              "unreadThreads": 0,
-              "myRights": {
-                "mayReadItems": true,
-                "mayAddItems": true,
-                "mayRemoveItems": true,
-                "maySetSeen": true,
-                "maySetKeywords": true,
-                "mayCreateChild": true,
-                "mayRename": true,
-                "maySubmit": true,
-                "mayDelete": true,
-                "mayShare": true,
-                "maySetMetadata": true
-              }
-            },
-            {
-              "id": "h",
-              "name": "Projects",
-              "parentId": null,
-              "role": null,
-              "sortOrder": 0,
-              "isSubscribed": true,
-              "totalEmails": 0,
-              "unreadEmails": 0,
-              "totalThreads": 0,
-              "unreadThreads": 0,
-              "myRights": {
-                "mayReadItems": true,
-                "mayAddItems": true,
-                "mayRemoveItems": true,
-                "maySetSeen": true,
-                "maySetKeywords": true,
-                "mayCreateChild": true,
-                "mayRename": true,
-                "maySubmit": true,
-                "mayDelete": true,
-                "mayShare": true,
-                "maySetMetadata": true
-              }
-            },
-            {
+          "oldState": "sa2",
+          "newState": "sba",
+          "created": {
+            "new": {
               "id": "i",
-              "name": "2026",
-              "parentId": "h",
-              "role": null,
-              "sortOrder": 0,
-              "isSubscribed": true,
-              "totalEmails": 1,
+              "totalEmails": 0,
               "unreadEmails": 0,
-              "totalThreads": 1,
+              "totalThreads": 0,
               "unreadThreads": 0,
               "myRights": {
                 "mayReadItems": true,
@@ -199,14 +52,15 @@
                 "mayDelete": true,
                 "mayShare": true,
                 "maySetMetadata": true
-              }
+              },
+              "role": null,
+              "sortOrder": 0
             }
-          ],
-          "notFound": []
+          }
         },
         "0"
       ]
     ],
-    "sessionState": "fd3f0c5e"
+    "sessionState": "be4b0c20"
   }
 }

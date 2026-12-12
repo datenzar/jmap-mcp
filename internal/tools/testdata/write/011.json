@@ -24,33 +24,8 @@
         "Mailbox/get",
         {
           "accountId": "c",
-          "state": "saq",
+          "state": "sam",
           "list": [
-            {
-              "id": "c",
-              "name": "Junk Mail",
-              "parentId": null,
-              "role": "junk",
-              "sortOrder": 0,
-              "isSubscribed": true,
-              "totalEmails": 1,
-              "unreadEmails": 0,
-              "totalThreads": 1,
-              "unreadThreads": 0,
-              "myRights": {
-                "mayReadItems": true,
-                "mayAddItems": true,
-                "mayRemoveItems": true,
-                "maySetSeen": true,
-                "maySetKeywords": true,
-                "mayCreateChild": true,
-                "mayRename": true,
-                "maySubmit": true,
-                "mayDelete": true,
-                "mayShare": true,
-                "maySetMetadata": true
-              }
-            },
             {
               "id": "b",
               "name": "Deleted Items",
@@ -83,10 +58,35 @@
               "role": "inbox",
               "sortOrder": 0,
               "isSubscribed": true,
-              "totalEmails": 5,
+              "totalEmails": 6,
               "unreadEmails": 5,
-              "totalThreads": 4,
+              "totalThreads": 5,
               "unreadThreads": 4,
+              "myRights": {
+                "mayReadItems": true,
+                "mayAddItems": true,
+                "mayRemoveItems": true,
+                "maySetSeen": true,
+                "maySetKeywords": true,
+                "mayCreateChild": true,
+                "mayRename": true,
+                "maySubmit": true,
+                "mayDelete": true,
+                "mayShare": true,
+                "maySetMetadata": true
+              }
+            },
+            {
+              "id": "c",
+              "name": "Junk Mail",
+              "parentId": null,
+              "role": "junk",
+              "sortOrder": 0,
+              "isSubscribed": true,
+              "totalEmails": 0,
+              "unreadEmails": 0,
+              "totalThreads": 0,
+              "unreadThreads": 0,
               "myRights": {
                 "mayReadItems": true,
                 "mayAddItems": true,
@@ -157,6 +157,6 @@
         "0"
       ]
     ],
-    "sessionState": "fd3f0c5e"
+    "sessionState": "be4b0c20"
   }
 }

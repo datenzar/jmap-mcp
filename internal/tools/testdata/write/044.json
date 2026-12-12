@@ -6,54 +6,13 @@
   "request": {
     "using": [
       "urn:ietf:params:jmap:core",
-      "urn:ietf:params:jmap:mail"
+      "urn:ietf:params:jmap:submission"
     ],
     "methodCalls": [
       [
-        "Email/get",
+        "Identity/get",
         {
-          "accountId": "c",
-          "ids": [
-            "beaaaaaj"
-          ],
-          "properties": [
-            "id",
-            "threadId",
-            "mailboxIds",
-            "keywords",
-            "receivedAt",
-            "sentAt",
-            "from",
-            "to",
-            "cc",
-            "bcc",
-            "replyTo",
-            "sender",
-            "subject",
-            "messageId",
-            "inReplyTo",
-            "references",
-            "textBody",
-            "htmlBody",
-            "attachments",
-            "bodyValues",
-            "size",
-            "hasAttachment",
-            "preview"
-          ],
-          "bodyProperties": [
-            "partId",
-            "blobId",
-            "size",
-            "name",
-            "type",
-            "charset",
-            "disposition",
-            "cid"
-          ],
-          "fetchTextBodyValues": true,
-          "fetchHTMLBodyValues": true,
-          "maxBodyValueBytes": 81024
+          "accountId": "c"
         },
         "0"
       ]
@@ -62,81 +21,20 @@
   "response": {
     "methodResponses": [
       [
-        "Email/get",
+        "Identity/get",
         {
           "accountId": "c",
-          "state": "sbu",
+          "state": "sae",
           "list": [
             {
-              "id": "beaaaaaj",
-              "threadId": "j",
-              "mailboxIds": {
-                "d": true
-              },
-              "keywords": {
-                "$hasnoattachment": true,
-                "$draft": true,
-                "$seen": true
-              },
-              "receivedAt": "2026-12-12T09:09:54Z",
-              "sentAt": "2026-10-20T12:00:00Z",
-              "from": [
-                {
-                  "name": "alice@example.test",
-                  "email": "alice@example.test"
-                }
-              ],
-              "to": [
-                {
-                  "name": null,
-                  "email": "bob@example.test"
-                }
-              ],
-              "cc": null,
-              "bcc": null,
+              "id": "b",
+              "name": "alice@example.test",
+              "email": "alice@example.test",
               "replyTo": null,
-              "sender": null,
-              "subject": "Draft then send",
-              "messageId": [
-                "18f0768bf1865356.558693423eb0040.b0d417abf3c1db72@example.test"
-              ],
-              "inReplyTo": null,
-              "references": null,
-              "textBody": [
-                {
-                  "partId": "0",
-                  "blobId": "cfp1kkoyvevxjn9n3vp1tw3nhrrxizvtevmqjj09dlfi1wf2thng2aqabg2qebi",
-                  "size": 5,
-                  "name": null,
-                  "type": "text/plain",
-                  "charset": "utf-8",
-                  "disposition": null,
-                  "cid": null
-                }
-              ],
-              "htmlBody": [
-                {
-                  "partId": "0",
-                  "blobId": "cfp1kkoyvevxjn9n3vp1tw3nhrrxizvtevmqjj09dlfi1wf2thng2aqabg2qebi",
-                  "size": 5,
-                  "name": null,
-                  "type": "text/plain",
-                  "charset": "utf-8",
-                  "disposition": null,
-                  "cid": null
-                }
-              ],
-              "attachments": [],
-              "bodyValues": {
-                "0": {
-                  "isEncodingProblem": false,
-                  "isTruncated": false,
-                  "value": "Hello"
-                }
-              },
-              "size": 318,
-              "hasAttachment": false,
-              "preview": "Hello"
+              "bcc": null,
+              "textSignature": "",
+              "htmlSignature": "",
+              "mayDelete": true
             }
           ],
           "notFound": []
@@ -144,6 +42,6 @@
         "0"
       ]
     ],
-    "sessionState": "fd3f0c5e"
+    "sessionState": "be4b0c20"
   }
 }

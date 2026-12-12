@@ -10,10 +10,9 @@
     ],
     "methodCalls": [
       [
-        "SieveScript/validate",
+        "SieveScript/get",
         {
-          "accountId": "c",
-          "blobId": "edknvyopkkglsxnau2kvit2bdndxgpgwcmnnqftxyistjbirpnwvuaxtxl7nqbq"
+          "accountId": "c"
         },
         "0"
       ]
@@ -22,14 +21,23 @@
   "response": {
     "methodResponses": [
       [
-        "SieveScript/validate",
+        "SieveScript/get",
         {
           "accountId": "c",
-          "error": null
+          "state": "sae",
+          "list": [
+            {
+              "id": "b",
+              "name": "vacation",
+              "blobId": "cg7hinba7njedujki22tkykg7bw2pxwpwq2ah9ktzowffeztge7dmaqfaeapgai",
+              "isActive": true
+            }
+          ],
+          "notFound": []
         },
         "0"
       ]
     ],
-    "sessionState": "fd3f0c5e"
+    "sessionState": "be4b0c20"
   }
 }

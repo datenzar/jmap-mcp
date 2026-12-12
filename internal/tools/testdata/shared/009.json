@@ -1,0 +1,50 @@
+{
+  "method": "POST",
+  "path": "/jmap/",
+  "status": 200,
+  "content_type": "application/json; charset=utf-8",
+  "request": {
+    "using": [
+      "urn:ietf:params:jmap:core",
+      "urn:ietf:params:jmap:mail"
+    ],
+    "methodCalls": [
+      [
+        "Email/get",
+        {
+          "accountId": "d",
+          "ids": [
+            "eaaaaab"
+          ],
+          "properties": [
+            "id",
+            "mailboxIds"
+          ]
+        },
+        "0"
+      ]
+    ]
+  },
+  "response": {
+    "methodResponses": [
+      [
+        "Email/get",
+        {
+          "accountId": "d",
+          "state": "sai",
+          "list": [
+            {
+              "id": "eaaaaab",
+              "mailboxIds": {
+                "a": true
+              }
+            }
+          ],
+          "notFound": []
+        },
+        "0"
+      ]
+    ],
+    "sessionState": "c422763a"
+  }
+}
