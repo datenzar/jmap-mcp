@@ -6,72 +6,144 @@
   "request": {
     "using": [
       "urn:ietf:params:jmap:core",
-      "urn:ietf:params:jmap:vacationresponse",
       "urn:ietf:params:jmap:mail"
     ],
     "methodCalls": [
       [
-        "VacationResponse/set",
-        {
-          "accountId": "c",
-          "update": {
-            "singleton": {
-              "isEnabled": true,
-              "subject": "Away",
-              "textBody": "Back on Monday",
-              "toDate": "2026-12-01T00:00:00Z"
-            }
-          }
-        },
-        "0"
-      ],
-      [
-        "VacationResponse/get",
+        "Email/get",
         {
           "accountId": "c",
           "ids": [
-            "singleton"
-          ]
+            "beaaaaaj"
+          ],
+          "properties": [
+            "id",
+            "threadId",
+            "mailboxIds",
+            "keywords",
+            "receivedAt",
+            "sentAt",
+            "from",
+            "to",
+            "cc",
+            "bcc",
+            "replyTo",
+            "sender",
+            "subject",
+            "messageId",
+            "inReplyTo",
+            "references",
+            "textBody",
+            "htmlBody",
+            "attachments",
+            "bodyValues",
+            "size",
+            "hasAttachment",
+            "preview"
+          ],
+          "bodyProperties": [
+            "partId",
+            "blobId",
+            "size",
+            "name",
+            "type",
+            "charset",
+            "disposition",
+            "cid"
+          ],
+          "fetchTextBodyValues": true,
+          "fetchHTMLBodyValues": true,
+          "maxBodyValueBytes": 81024
         },
-        "1"
+        "0"
       ]
     ]
   },
   "response": {
     "methodResponses": [
       [
-        "VacationResponse/set",
+        "Email/get",
         {
           "accountId": "c",
-          "oldState": "n",
-          "newState": "sae",
-          "updated": {
-            "singleton": null
-          }
-        },
-        "0"
-      ],
-      [
-        "VacationResponse/get",
-        {
-          "accountId": "c",
-          "state": "sae",
+          "state": "sb2",
           "list": [
             {
-              "id": "singleton",
-              "isEnabled": true,
-              "fromDate": null,
-              "toDate": "2026-12-01T00:00:00Z",
-              "subject": "Away",
-              "textBody": "Back on Monday",
-              "htmlBody": null
+              "id": "beaaaaaj",
+              "threadId": "j",
+              "mailboxIds": {
+                "d": true
+              },
+              "keywords": {
+                "$hasnoattachment": true,
+                "$draft": true,
+                "$seen": true
+              },
+              "receivedAt": "2026-12-12T09:46:05Z",
+              "sentAt": "2026-10-20T12:00:00Z",
+              "from": [
+                {
+                  "name": "alice@example.test",
+                  "email": "alice@example.test"
+                }
+              ],
+              "to": [
+                {
+                  "name": null,
+                  "email": "bob@example.test"
+                }
+              ],
+              "cc": null,
+              "bcc": null,
+              "replyTo": null,
+              "sender": null,
+              "subject": "Draft then send",
+              "messageId": [
+                "18f0788566114c3d.a7faabb82022b53a.8cdc4d1d03ec75ee@example.test"
+              ],
+              "inReplyTo": null,
+              "references": null,
+              "textBody": [
+                {
+                  "partId": "0",
+                  "blobId": "cfrwwkuzaw01t1u0yrh2n13jtyd3nkx0ysssmitbq7talpowfv72kaqabg0aebi",
+                  "size": 5,
+                  "name": null,
+                  "type": "text/plain",
+                  "charset": "utf-8",
+                  "disposition": null,
+                  "cid": null
+                }
+              ],
+              "htmlBody": [
+                {
+                  "partId": "0",
+                  "blobId": "cfrwwkuzaw01t1u0yrh2n13jtyd3nkx0ysssmitbq7talpowfv72kaqabg0aebi",
+                  "size": 5,
+                  "name": null,
+                  "type": "text/plain",
+                  "charset": "utf-8",
+                  "disposition": null,
+                  "cid": null
+                }
+              ],
+              "attachments": [],
+              "bodyValues": {
+                "0": {
+                  "isEncodingProblem": false,
+                  "isTruncated": false,
+                  "value": "Hello"
+                }
+              },
+              "size": 319,
+              "hasAttachment": false,
+              "preview": "Hello"
             }
           ],
           "notFound": []
         },
-        "1"
+        "0"
       ]
     ],
-    "sessionState": "fd3f0c5e"
+    "sessionState": "be4b0c20"
   }
 }

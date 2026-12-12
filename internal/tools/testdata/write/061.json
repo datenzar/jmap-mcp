@@ -24,18 +24,12 @@
         "SieveScript/get",
         {
           "accountId": "c",
-          "state": "sai",
+          "state": "sae",
           "list": [
             {
               "id": "b",
               "name": "vacation",
               "blobId": "cg7hinba7njedujki22tkykg7bw2pxwpwq2ah9ktzowffeztge7dmaqfaeapgai",
-              "isActive": false
-            },
-            {
-              "id": "c",
-              "name": "newsletters",
-              "blobId": "chknvyopkkglsxnau2kvit2bdndxgpgwcmnnqftxyistjbirpnwvuaqfaiafo",
               "isActive": true
             }
           ],
@@ -44,6 +38,6 @@
         "0"
       ]
     ],
-    "sessionState": "fd3f0c5e"
+    "sessionState": "be4b0c20"
   }
 }

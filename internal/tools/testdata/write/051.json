@@ -6,11 +6,11 @@
   "request": {
     "using": [
       "urn:ietf:params:jmap:core",
-      "urn:ietf:params:jmap:sieve"
+      "urn:ietf:params:jmap:submission"
     ],
     "methodCalls": [
       [
-        "SieveScript/get",
+        "Identity/get",
         {
           "accountId": "c"
         },
@@ -21,16 +21,20 @@
   "response": {
     "methodResponses": [
       [
-        "SieveScript/get",
+        "Identity/get",
         {
           "accountId": "c",
           "state": "sae",
           "list": [
             {
               "id": "b",
-              "name": "vacation",
-              "blobId": "cg7hinba7njedujki22tkykg7bw2pxwpwq2ah9ktzowffeztge7dmaqfaeapgai",
-              "isActive": true
+              "name": "alice@example.test",
+              "email": "alice@example.test",
+              "replyTo": null,
+              "bcc": null,
+              "textSignature": "",
+              "htmlSignature": "",
+              "mayDelete": true
             }
           ],
           "notFound": []
@@ -38,6 +42,6 @@
         "0"
       ]
     ],
-    "sessionState": "fd3f0c5e"
+    "sessionState": "be4b0c20"
   }
 }

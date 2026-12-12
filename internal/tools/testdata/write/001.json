@@ -31,7 +31,7 @@
       "urn:ietf:params:jmap:emailpush": {},
       "urn:ietf:params:jmap:metadata": {},
       "urn:ietf:params:jmap:webpush-vapid": {
-        "applicationServerKey": "BDy2ghMu59hF3N3rvIt8lXNAUuWqwwH9vSib9sc2XiDpkKWQjPIuSaSZ5IQik0BXTDMnJXy3pjObzBPID1dl_6c"
+        "applicationServerKey": "BHMseH9dFhpREfZHOrmdZ0ICvR5wV2Il_P52NpUJvIt3hyT0LRfjdLxKXDNNVvEbyOANS6iyZFxv0fJnfeyLtfM"
       },
       "urn:ietf:params:jmap:websocket": {
         "url": "wss://example.test/jmap/ws",
@@ -204,6 +204,6 @@
     "downloadUrl": "https://example.test/jmap/download/{accountId}/{blobId}/{name}?accept={type}",
     "uploadUrl": "https://example.test/jmap/upload/{accountId}/",
     "eventSourceUrl": "https://example.test/jmap/eventsource/?types={types}\u0026closeafter={closeafter}\u0026ping={ping}",
-    "state": "fd3f0c5e"
+    "state": "be4b0c20"
   }
 }

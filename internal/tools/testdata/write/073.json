@@ -1,0 +1,49 @@
+{
+  "method": "POST",
+  "path": "/jmap/",
+  "status": 200,
+  "content_type": "application/json; charset=utf-8",
+  "request": {
+    "using": [
+      "urn:ietf:params:jmap:core",
+      "urn:ietf:params:jmap:sieve"
+    ],
+    "methodCalls": [
+      [
+        "SieveScript/get",
+        {
+          "accountId": "c"
+        },
+        "0"
+      ]
+    ]
+  },
+  "response": {
+    "methodResponses": [
+      [
+        "SieveScript/get",
+        {
+          "accountId": "c",
+          "state": "sai",
+          "list": [
+            {
+              "id": "b",
+              "name": "vacation",
+              "blobId": "cg7hinba7njedujki22tkykg7bw2pxwpwq2ah9ktzowffeztge7dmaqfaeapgai",
+              "isActive": false
+            },
+            {
+              "id": "c",
+              "name": "newsletters",
+              "blobId": "chknvyopkkglsxnau2kvit2bdndxgpgwcmnnqftxyistjbirpnwvuaqfaiafo",
+              "isActive": false
+            }
+          ],
+          "notFound": []
+        },
+        "0"
+      ]
+    ],
+    "sessionState": "be4b0c20"
+  }
+}

@@ -1,13 +1,41 @@
 {
   "method": "POST",
-  "path": "/jmap/upload/c/",
+  "path": "/jmap/",
   "status": 200,
   "content_type": "application/json; charset=utf-8",
-  "request_body": "MS4gU2NvcGUKMi4gUGxhbm5pbmcK",
+  "request": {
+    "using": [
+      "urn:ietf:params:jmap:core",
+      "urn:ietf:params:jmap:mail"
+    ],
+    "methodCalls": [
+      [
+        "Email/set",
+        {
+          "accountId": "c",
+          "destroy": [
+            "eaaaaab"
+          ]
+        },
+        "0"
+      ]
+    ]
+  },
   "response": {
-    "accountId": "c",
-    "blobId": "ed3eazvl0knf0fcockeihpvgucularrlciappke97lmpahza2rqd7axsxl7nqbq",
-    "type": "text/plain; charset=utf-8",
-    "size": 21
+    "methodResponses": [
+      [
+        "Email/set",
+        {
+          "accountId": "c",
+          "oldState": "sbi",
+          "newState": "sbm",
+          "destroyed": [
+            "eaaaaab"
+          ]
+        },
+        "0"
+      ]
+    ],
+    "sessionState": "be4b0c20"
   }
 }

@@ -10,14 +10,14 @@
     ],
     "methodCalls": [
       [
-        "Mailbox/set",
+        "Email/set",
         {
           "accountId": "c",
-          "create": {
-            "new": {
-              "name": "2026",
-              "parentId": "h",
-              "isSubscribed": true
+          "update": {
+            "eaaaaab": {
+              "mailboxIds": {
+                "c": true
+              }
             }
           }
         },
@@ -28,39 +28,18 @@
   "response": {
     "methodResponses": [
       [
-        "Mailbox/set",
+        "Email/set",
         {
           "accountId": "c",
           "oldState": "sau",
           "newState": "say",
-          "created": {
-            "new": {
-              "id": "i",
-              "totalEmails": 0,
-              "unreadEmails": 0,
-              "totalThreads": 0,
-              "unreadThreads": 0,
-              "myRights": {
-                "mayReadItems": true,
-                "mayAddItems": true,
-                "mayRemoveItems": true,
-                "maySetSeen": true,
-                "maySetKeywords": true,
-                "mayCreateChild": true,
-                "mayRename": true,
-                "maySubmit": true,
-                "mayDelete": true,
-                "mayShare": true,
-                "maySetMetadata": true
-              },
-              "role": null,
-              "sortOrder": 0
-            }
+          "updated": {
+            "eaaaaab": null
           }
         },
         "0"
       ]
     ],
-    "sessionState": "fd3f0c5e"
+    "sessionState": "be4b0c20"
   }
 }

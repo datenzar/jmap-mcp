@@ -13,7 +13,13 @@
         "SieveScript/set",
         {
           "accountId": "c",
-          "onSuccessDeactivateScript": true
+          "create": {
+            "new": {
+              "name": "newsletters",
+              "blobId": "edknvyopkkglsxnau2kvit2bdndxgpgwcmnnqftxyistjbirpnwvuaxozp7nqbq"
+            }
+          },
+          "onSuccessActivateScript": "#new"
         },
         "0"
       ]
@@ -25,12 +31,19 @@
         "SieveScript/set",
         {
           "accountId": "c",
-          "oldState": "sai",
-          "newState": "sai"
+          "oldState": "sae",
+          "newState": "sai",
+          "created": {
+            "new": {
+              "id": "c",
+              "blobId": "chknvyopkkglsxnau2kvit2bdndxgpgwcmnnqftxyistjbirpnwvuaqfaiafo",
+              "isActive": true
+            }
+          }
         },
         "0"
       ]
     ],
-    "sessionState": "fd3f0c5e"
+    "sessionState": "be4b0c20"
   }
 }

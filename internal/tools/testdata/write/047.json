@@ -6,27 +6,13 @@
   "request": {
     "using": [
       "urn:ietf:params:jmap:core",
-      "urn:ietf:params:jmap:submission",
-      "urn:ietf:params:jmap:mail"
+      "urn:ietf:params:jmap:submission"
     ],
     "methodCalls": [
       [
-        "EmailSubmission/set",
+        "Identity/get",
         {
-          "accountId": "c",
-          "create": {
-            "send": {
-              "identityId": "b",
-              "emailId": "beaaaaaj"
-            }
-          },
-          "onSuccessUpdateEmail": {
-            "#send": {
-              "keywords/$draft": null,
-              "mailboxIds/d": null,
-              "mailboxIds/e": true
-            }
-          }
+          "accountId": "c"
         },
         "0"
       ]
@@ -35,33 +21,27 @@
   "response": {
     "methodResponses": [
       [
-        "EmailSubmission/set",
+        "Identity/get",
         {
           "accountId": "c",
-          "newState": "sai",
-          "created": {
-            "send": {
-              "id": "c",
-              "sendAt": "2026-12-12T09:09:54Z",
-              "undoStatus": "pending"
+          "state": "sae",
+          "list": [
+            {
+              "id": "b",
+              "name": "alice@example.test",
+              "email": "alice@example.test",
+              "replyTo": null,
+              "bcc": null,
+              "textSignature": "",
+              "htmlSignature": "",
+              "mayDelete": true
             }
-          }
-        },
-        "0"
-      ],
-      [
-        "Email/set",
-        {
-          "accountId": "c",
-          "oldState": "sbu",
-          "newState": "sby",
-          "updated": {
-            "beaaaaaj": null
-          }
+          ],
+          "notFound": []
         },
         "0"
       ]
     ],
-    "sessionState": "fd3f0c5e"
+    "sessionState": "be4b0c20"
   }
 }
