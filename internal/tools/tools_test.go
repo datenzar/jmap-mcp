@@ -151,7 +151,7 @@ func TestSetDefaultNeedsAListedAccount(t *testing.T) {
 	if txt, isErr := call(t, cs, "list_accounts", map[string]any{"set_default": "carol@other.example"}); !isErr || !strings.Contains(txt, "unknown account") {
 		t.Errorf("unlisted account made the default: %s", txt)
 	}
-	if txt, isErr := call(t, cs, "list_accounts", map[string]any{"set_default": "Alice@Example.com"}); isErr || !strings.Contains(txt, `{"email":"alice@example.com","default":true}`) {
+	if txt, isErr := call(t, cs, "list_accounts", map[string]any{"set_default": "Alice@Example.com"}); isErr || !strings.Contains(txt, `{"email":"alice@example.com","selector":"login:alice@example.com","default":true}`) {
 		t.Errorf("set_default: %s", txt)
 	}
 }

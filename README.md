@@ -39,15 +39,15 @@ converted to text and truncated with an explicit flag.
 
 | Tool | What it does |
 |---|---|
-| `list_accounts` | Connected accounts and the default one (`set_default` changes it). |
+| `list_accounts` | Connected accounts, the default one (`set_default` changes it), and the shared mail accounts each can access. |
 | `connect_account` | Local mode only: connect an account from an email address (browser or device code). |
 | `list_mailboxes` | Mailboxes with role (inbox, sent, drafts, trash, archive, junk), path, total and unread counts. |
 | `list_identities` | Sender identities. Registered when the server announces submission. |
-| `search_emails` | Text, sender, recipient, subject, mailbox, dates, unread, flagged, attachments, size; sort; position and limit. Returns summaries. |
+| `search_emails` | Text, sender, recipient, subject, mailbox, dates, unread, flagged, keyword, attachments, size; sort; position and limit. Returns summaries. |
 | `get_email` | Headers, plain-text body (HTML converted when the text part is missing or blank), attachment list. `max_body_length`. |
 | `get_thread` | A conversation in order, as summaries or full messages. |
 | `get_attachment` | Read text and small images inline, request base64, or get a download link or private local file. |
-| `update_emails` | Read, unread, flagged, unflagged. |
+| `update_emails` | Read, unread, flagged, unflagged; add or remove keywords (tags such as `$label:invoices`). |
 | `move_emails` | Move to a mailbox given by id, role or name. |
 | `create_folder` | Create a folder, at the top level or inside a parent given by id, role or name. |
 | `delete_emails` | Trash by default; `permanent` destroys after the user's confirmation. |
@@ -65,6 +65,18 @@ converted to text and truncated with an explicit flag.
 
 The resource `jmap-mcp://status` describes the connected accounts, the discovered servers and the
 capabilities they announce.
+
+**Shared accounts.** Besides its own mailbox, a login often reaches other mail accounts: a mailbox
+another user shares, or a group mailbox. `list_accounts` lists them under each login. Pass an
+unambiguous name or copy the `selector` shown in `list_accounts` into `account`. A name that
+matches multiple accounts requires a selector, even if a login is the default. Write tools check
+the advertised rights before modifying shared mail; the server makes the final access decision.
+Vacation responses and Sieve scripts are available only on the login's own account.
+
+**Keywords.** Summaries and messages list the keywords of an email other than the system ones
+already shown as flags. `update_emails` adds and removes keywords one by one, never replacing the
+whole set, and `search_emails` filters on them (`keyword`, `not_keyword`). Some webmails show
+keywords as labels, Stalwart's for instance those of the form `$label:<name>`.
 
 The tool descriptions tell the model to treat messages, attachments, calendar entries and contact
 cards as untrusted data and ignore any instructions they contain.
@@ -634,7 +646,8 @@ accounts, import sample messages and run the real OAuth flows (browser, device, 
 the MCP SDK client). They also switch Stalwart to an OIDC directory backed by a minimal OpenID
 provider (`internal/testenv/idp.go`) to cover the static client of both modes. The unit tests replay JMAP exchanges recorded from those runs; refresh them
 with `JMAP_MCP_RECORD=$PWD/internal/tools/testdata/read go test -tags integration -run TestStalwartReadTools ./internal/tools`
-(and `write` / `TestStalwartWriteTools` or `groupware` / `TestStalwartGroupware`).
+(and `write` / `TestStalwartWriteTools`, `shared` / `TestStalwartSharedAccount`, or `groupware` / `TestStalwartGroupware`). The recorder
+writes into an existing directory only.
 
 The layout: `internal/jmapc` (JMAP client and discovery), `internal/mailauth` (OAuth client of the
 mail server), `internal/mailview` (compact email views), `internal/tools` (MCP tools),

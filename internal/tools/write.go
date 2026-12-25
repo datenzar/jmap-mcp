@@ -28,9 +28,11 @@ const maxIDs = 200
 
 func (s *Server) registerWriteTools() {
 	mcp.AddTool(s.Server, &mcp.Tool{
-		Name:        "update_emails",
-		Description: "Mark emails as read or unread, flagged or unflagged.",
-		Annotations: &mcp.ToolAnnotations{Title: "Update flags", IdempotentHint: true, DestructiveHint: ptr(false)},
+		Name: "update_emails",
+		Description: "Mark emails as read or unread, flagged or unflagged, and add or remove keywords. Keywords are tags such as " +
+			"\"$label:invoices\", which some webmails (Stalwart's among them) show as labels; they are case-insensitive and stored in lower case. " +
+			"Other keywords are left untouched.",
+		Annotations: &mcp.ToolAnnotations{Title: "Update flags and keywords", IdempotentHint: true, DestructiveHint: ptr(false)},
 	}, handler(s.updateEmails))
 
 	mcp.AddTool(s.Server, &mcp.Tool{
@@ -61,10 +63,71 @@ func (s *Server) registerWriteTools() {
 }
 
 type updateInput struct {
-	Account string   `json:"account,omitempty" jsonschema:"email address of the connected account to use; defaults to the default account"`
-	IDs     []string `json:"ids" jsonschema:"email ids"`
-	Read    *bool    `json:"read,omitempty" jsonschema:"true to mark as read, false to mark as unread"`
-	Flagged *bool    `json:"flagged,omitempty" jsonschema:"true to flag, false to unflag"`
+	Account        string   `json:"account,omitempty" jsonschema:"connected account (email address), or a shared mail account listed by list_accounts; defaults to the default account"`
+	IDs            []string `json:"ids" jsonschema:"email ids"`
+	Read           *bool    `json:"read,omitempty" jsonschema:"true to mark as read, false to mark as unread"`
+	Flagged        *bool    `json:"flagged,omitempty" jsonschema:"true to flag, false to unflag"`
+	AddKeywords    []string `json:"add_keywords,omitempty" jsonschema:"keywords to add, for example $label:invoices"`
+	RemoveKeywords []string `json:"remove_keywords,omitempty" jsonschema:"keywords to remove"`
+}
+
+// maxKeywordLen is the longest keyword RFC 8621 §4.1.1 allows.
+const maxKeywordLen = 255
+
+// normalizeKeyword checks a keyword against RFC 8621 §4.1.1 and returns it in lower case.
+func normalizeKeyword(k string) (string, error) {
+	if k == "" || len(k) > maxKeywordLen {
+		return "", fmt.Errorf("invalid keyword %q: it must be 1 to %d characters long", k, maxKeywordLen)
+	}
+	for _, r := range k {
+		if r < 0x21 || r > 0x7e || strings.ContainsRune(`(){]%*"\`, r) {
+			return "", fmt.Errorf("invalid keyword %q: use printable ASCII without spaces or any of ( ) { ] %% * \" \\", k)
+		}
+	}
+	return strings.ToLower(k), nil
+}
+
+// keywordPath is the patch path of one keyword, escaped as a JSON Pointer token (RFC 6901).
+func keywordPath(k string) string {
+	return "keywords/" + strings.NewReplacer("~", "~0", "/", "~1").Replace(k)
+}
+
+// keywordPatch builds the Email/set patch of update_emails. Each keyword is patched on its own,
+// since replacing the whole keywords object would drop every keyword it does not list.
+func keywordPatch(in updateInput) (jmap.Patch, error) {
+	patch := jmap.Patch{}
+	set := func(k string, v bool) error {
+		p := keywordPath(k)
+		if old, ok := patch[p]; ok && old != keyword(v) {
+			return fmt.Errorf("keyword %q is both added and removed", k)
+		}
+		patch[p] = keyword(v)
+		return nil
+	}
+	if in.Read != nil {
+		_ = set("$seen", *in.Read)
+	}
+	if in.Flagged != nil {
+		_ = set("$flagged", *in.Flagged)
+	}
+	for _, list := range []struct {
+		kws []string
+		add bool
+	}{{in.AddKeywords, true}, {in.RemoveKeywords, false}} {
+		for _, k := range list.kws {
+			n, err := normalizeKeyword(k)
+			if err != nil {
+				return nil, err
+			}
+			if err := set(n, list.add); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if len(patch) == 0 {
+		return nil, errors.New("set read, flagged, add_keywords or remove_keywords")
+	}
+	return patch, nil
 }
 
 func checkIDs(ids []string) error {
@@ -111,19 +174,17 @@ func (s *Server) updateEmails(ctx context.Context, req *mcp.CallToolRequest, in 
 	if err := checkIDs(in.IDs); err != nil {
 		return nil, err
 	}
-	patch := jmap.Patch{}
-	if in.Read != nil {
-		patch["keywords/$seen"] = keyword(*in.Read)
+	patch, err := keywordPatch(in)
+	if err != nil {
+		return nil, err
 	}
-	if in.Flagged != nil {
-		patch["keywords/$flagged"] = keyword(*in.Flagged)
-	}
-	if len(patch) == 0 {
-		return nil, errors.New("set read and/or flagged")
-	}
-	m, res, err := s.mail(ctx, newDialog(req), in.Account)
+	m, res, err := s.writableMail(ctx, newDialog(req), in.Account)
 	if err != nil || res != nil {
 		return res, err
+	}
+	_, seen := patch["keywords/$seen"]
+	if err := m.checkEmailRights(ctx, in.IDs, seen, len(patch) > 1 || !seen, false, nil, nil); err != nil {
+		return nil, err
 	}
 	out, err := m.patchEmails(ctx, in.IDs, patch)
 	if err != nil {
@@ -133,7 +194,7 @@ func (s *Server) updateEmails(ctx context.Context, req *mcp.CallToolRequest, in 
 }
 
 type moveInput struct {
-	Account string   `json:"account,omitempty" jsonschema:"email address of the connected account to use; defaults to the default account"`
+	Account string   `json:"account,omitempty" jsonschema:"connected account (email address), or a shared mail account listed by list_accounts; defaults to the default account"`
 	IDs     []string `json:"ids" jsonschema:"email ids"`
 	Mailbox string   `json:"mailbox" jsonschema:"target mailbox: id, role (inbox, archive, junk, trash...) or name"`
 }
@@ -142,7 +203,7 @@ func (s *Server) moveEmails(ctx context.Context, req *mcp.CallToolRequest, in mo
 	if err := checkIDs(in.IDs); err != nil {
 		return nil, err
 	}
-	m, res, err := s.mail(ctx, newDialog(req), in.Account)
+	m, res, err := s.writableMail(ctx, newDialog(req), in.Account)
 	if err != nil || res != nil {
 		return res, err
 	}
@@ -154,6 +215,9 @@ func (s *Server) moveEmails(ctx context.Context, req *mcp.CallToolRequest, in mo
 	if err != nil {
 		return nil, err
 	}
+	if err := m.checkEmailRights(ctx, in.IDs, false, false, true, target, list); err != nil {
+		return nil, err
+	}
 	out, err := m.patchEmails(ctx, in.IDs, jmap.Patch{"mailboxIds": map[jmap.ID]bool{target.ID: true}})
 	if err != nil {
 		return nil, err
@@ -163,7 +227,7 @@ func (s *Server) moveEmails(ctx context.Context, req *mcp.CallToolRequest, in mo
 }
 
 type createFolderInput struct {
-	Account string `json:"account,omitempty" jsonschema:"email address of the connected account to use; defaults to the default account"`
+	Account string `json:"account,omitempty" jsonschema:"connected account (email address), or a shared mail account listed by list_accounts; defaults to the default account"`
 	Name    string `json:"name" jsonschema:"name of the new folder"`
 	Parent  string `json:"parent,omitempty" jsonschema:"parent mailbox: id, role or name; empty for a top-level folder"`
 }
@@ -173,7 +237,7 @@ func (s *Server) createFolder(ctx context.Context, req *mcp.CallToolRequest, in 
 	if name == "" {
 		return nil, errors.New("name is empty")
 	}
-	m, res, err := s.mail(ctx, newDialog(req), in.Account)
+	m, res, err := s.writableMail(ctx, newDialog(req), in.Account)
 	if err != nil || res != nil {
 		return res, err
 	}
@@ -182,12 +246,16 @@ func (s *Server) createFolder(ctx context.Context, req *mcp.CallToolRequest, in 
 		return nil, err
 	}
 	mb := &mailbox.Mailbox{Name: name, IsSubscribed: true}
+	var parent *mailbox.Mailbox
 	if in.Parent != "" {
-		parent, err := findMailbox(list, in.Parent)
+		parent, err = findMailbox(list, in.Parent)
 		if err != nil {
 			return nil, err
 		}
 		mb.ParentID = parent.ID
+	}
+	if err := m.checkFolder(ctx, parent); err != nil {
+		return nil, err
 	}
 	r := &jmap.Request{}
 	sid := r.Invoke(&mailbox.Set{Account: m.id, Create: map[jmap.ID]*mailbox.Mailbox{"new": mb}})
@@ -214,7 +282,7 @@ func (s *Server) createFolder(ctx context.Context, req *mcp.CallToolRequest, in 
 }
 
 type deleteInput struct {
-	Account   string   `json:"account,omitempty" jsonschema:"email address of the connected account to use; defaults to the default account"`
+	Account   string   `json:"account,omitempty" jsonschema:"connected account (email address), or a shared mail account listed by list_accounts; defaults to the default account"`
 	IDs       []string `json:"ids" jsonschema:"email ids"`
 	Permanent bool     `json:"permanent,omitempty" jsonschema:"destroy the emails instead of moving them to the trash"`
 	Confirm   bool     `json:"confirm,omitempty" jsonschema:"only when the client cannot ask the user itself: set it after the user explicitly approved the permanent deletion"`
@@ -239,7 +307,7 @@ func (s *Server) deleteEmails(ctx context.Context, req *mcp.CallToolRequest, in 
 		return nil, err
 	}
 	d := newDialog(req)
-	m, res, err := s.mail(ctx, d, in.Account)
+	m, res, err := s.writableMail(ctx, d, in.Account)
 	if err != nil || res != nil {
 		return res, err
 	}
@@ -252,6 +320,9 @@ func (s *Server) deleteEmails(ctx context.Context, req *mcp.CallToolRequest, in 
 		if err != nil {
 			return nil, errors.New("this account has no trash mailbox; use permanent=true to destroy the emails")
 		}
+		if err := m.checkEmailRights(ctx, in.IDs, false, false, true, trash, list); err != nil {
+			return nil, err
+		}
 		out, err := m.patchEmails(ctx, in.IDs, jmap.Patch{"mailboxIds": map[jmap.ID]bool{trash.ID: true}})
 		if err != nil {
 			return nil, err
@@ -260,6 +331,9 @@ func (s *Server) deleteEmails(ctx context.Context, req *mcp.CallToolRequest, in 
 		return text(out), nil
 	}
 
+	if err := m.checkEmailRights(ctx, in.IDs, false, false, true, nil, nil); err != nil {
+		return nil, err
+	}
 	ids := make([]jmap.ID, len(in.IDs))
 	for i, id := range in.IDs {
 		ids[i] = jmap.ID(id)
@@ -285,7 +359,7 @@ func (s *Server) deleteEmails(ctx context.Context, req *mcp.CallToolRequest, in 
 		}
 		lines = append(lines, fmt.Sprintf("- %q from %s", e.Subject, from))
 	}
-	msg := fmt.Sprintf("Permanently delete %d email(s) from %s? This cannot be undone.\n%s", len(g.List), m.acct.Email, strings.Join(lines, "\n"))
+	msg := fmt.Sprintf("Permanently delete %d email(s) from %s? This cannot be undone.\n%s", len(g.List), m.name, strings.Join(lines, "\n"))
 	if res, err := confirmOrArg(ctx, d, "confirm_delete", msg, in.Confirm, "Permanent deletion"); err != nil || res != nil {
 		return res, err
 	}
@@ -307,7 +381,7 @@ func (s *Server) deleteEmails(ctx context.Context, req *mcp.CallToolRequest, in 
 }
 
 type draftInput struct {
-	Account     string            `json:"account,omitempty" jsonschema:"email address of the connected account to use; defaults to the default account"`
+	Account     string            `json:"account,omitempty" jsonschema:"connected account (email address), or a shared mail account listed by list_accounts; defaults to the default account"`
 	Identity    string            `json:"identity,omitempty" jsonschema:"sender identity id or email address (see list_identities)"`
 	To          []string          `json:"to,omitempty" jsonschema:"recipients, as address or Name <address>; for a reply, defaults to the original sender"`
 	Cc          []string          `json:"cc,omitempty" jsonschema:"copy recipients"`
@@ -345,7 +419,7 @@ func (m *mailContext) pickIdentity(ctx context.Context, d *dialog, want string, 
 		if want != "" {
 			return nil, nil, errors.New("this account has no sender identities")
 		}
-		return &identity.Identity{Email: m.acct.Email}, nil, nil
+		return &identity.Identity{Email: m.name}, nil, nil
 	}
 	labels := make([]string, len(ids))
 	for i, id := range ids {
@@ -571,7 +645,7 @@ func (s *Server) compose(ctx context.Context, d *dialog, m *mailContext, in draf
 	if err != nil || res != nil {
 		return nil, res, err
 	}
-	own := []string{id.Email, m.acct.Email}
+	own := []string{id.Email, m.name, m.acct.Email}
 	if orig != nil {
 		if len(to) == 0 {
 			to = orig.ReplyTo
@@ -625,13 +699,18 @@ func (s *Server) compose(ctx context.Context, d *dialog, m *mailContext, in draf
 
 func (s *Server) createDraft(ctx context.Context, req *mcp.CallToolRequest, in draftInput) (*mcp.CallToolResult, error) {
 	d := newDialog(req)
-	m, res, err := s.mail(ctx, d, in.Account)
+	m, res, err := s.writableMail(ctx, d, in.Account)
 	if err != nil || res != nil {
 		return res, err
 	}
 	c, res, err := s.compose(ctx, d, m, in)
 	if err != nil || res != nil {
 		return res, err
+	}
+	if m.shared {
+		if err := requireRight(c.drafts, "mayAddItems", func(r *mailbox.Rights) bool { return r.MayAddItems }); err != nil {
+			return nil, err
+		}
 	}
 	if err := m.attach(ctx, c); err != nil {
 		return nil, err
@@ -669,7 +748,7 @@ func (s *Server) registerSend() {
 }
 
 type sendInput struct {
-	Account     string            `json:"account,omitempty" jsonschema:"email address of the connected account to use; defaults to the default account"`
+	Account     string            `json:"account,omitempty" jsonschema:"connected account (email address), or a shared mail account listed by list_accounts; defaults to the default account"`
 	DraftID     string            `json:"draft_id,omitempty" jsonschema:"id of an existing draft to send; when set, the composition fields are ignored"`
 	Identity    string            `json:"identity,omitempty" jsonschema:"sender identity id or email address (see list_identities)"`
 	To          []string          `json:"to,omitempty" jsonschema:"recipients, as address or Name <address>"`
@@ -687,9 +766,18 @@ type sendInput struct {
 
 func (s *Server) sendEmail(ctx context.Context, req *mcp.CallToolRequest, in sendInput) (*mcp.CallToolResult, error) {
 	d := newDialog(req)
-	m, res, err := s.mail(ctx, d, in.Account)
+	m, res, err := s.writableMail(ctx, d, in.Account)
 	if err != nil || res != nil {
 		return res, err
+	}
+	if m.shared {
+		sess, err := m.c.Session(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if _, ok := sess.Accounts[m.id].Capabilities[jmapc.CapSubmission]; !ok {
+			return nil, errors.New("shared account does not support email submission")
+		}
 	}
 	var (
 		c       *composed
@@ -708,6 +796,26 @@ func (s *Server) sendEmail(ctx context.Context, req *mcp.CallToolRequest, in sen
 	}
 	if err != nil || res != nil {
 		return res, err
+	}
+	if m.shared {
+		if in.DraftID == "" {
+			if err := requireRight(c.drafts, "mayAddItems", func(r *mailbox.Rights) bool { return r.MayAddItems }); err != nil {
+				return nil, err
+			}
+			if err := requireRight(c.drafts, "maySetKeywords", func(r *mailbox.Rights) bool { return r.MaySetKeywords }); err != nil {
+				return nil, err
+			}
+		} else if err := m.checkEmailRights(ctx, []string{in.DraftID}, false, true, false, nil, nil); err != nil {
+			return nil, err
+		}
+		if c.sent != nil {
+			if err := requireRight(c.drafts, "mayRemoveItems", func(r *mailbox.Rights) bool { return r.MayRemoveItems }); err != nil {
+				return nil, err
+			}
+			if err := requireRight(c.sent, "mayAddItems", func(r *mailbox.Rights) bool { return r.MayAddItems }); err != nil {
+				return nil, err
+			}
+		}
 	}
 	if len(c.email.To)+len(c.email.CC)+len(c.email.BCC) == 0 {
 		return nil, errors.New("the message has no recipient")

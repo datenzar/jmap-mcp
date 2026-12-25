@@ -105,7 +105,7 @@ func TestStalwartLocalAccounts(t *testing.T) {
 		t.Fatalf("list_mailboxes after choosing: %v %+v", err, res)
 	}
 	res, _ = cs.CallTool(ctx, &mcp.CallToolParams{Name: "list_accounts", Arguments: map[string]any{}})
-	if txt := res.Content[0].(*mcp.TextContent).Text; !strings.Contains(txt, `{"email":"`+bob+`","default":true}`) {
+	if txt := res.Content[0].(*mcp.TextContent).Text; !strings.Contains(txt, `{"email":"`+bob+`","selector":"login:`+bob+`","default":true`) {
 		t.Fatalf("default not remembered: %s", txt)
 	}
 	m.Close()
