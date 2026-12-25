@@ -86,10 +86,10 @@ func Parse(args []string, stderr io.Writer) (*Config, error) {
 	boolean(&c.ClientHTTP, "http", "client add: declare the client for the HTTP mode (serve), with the redirect address <public-url>/callback")
 	boolean(&c.ClientCalendars, "client-calendars", "client add: the OAuth client is registered for calendars")
 	boolean(&c.ClientContacts, "client-contacts", "client add: the OAuth client is registered for contacts")
-	str(&c.SessionURL, "session-url", "", "the only JMAP session URL to connect to (skips discovery, refuses other servers); with a static token, also an email address to discover it from")
+	str(&c.SessionURL, "session-url", "", "the only JMAP session URL to connect to (skips discovery, refuses other servers); with a static token, also an email address to discover it from; proxy: the JMAP session URL")
 	str(&tokenFile, "token-file", "", "stdio with a static token: file holding the bearer token (an API key); "+EnvPrefix+"TOKEN passes it directly")
 	fs.Usage = func() {
-		fmt.Fprintf(stderr, "Usage: jmap-mcp [stdio|serve|client add|admin-token|healthcheck|version] [flags]\n\n  stdio         MCP server on standard input and output (default)\n  serve         MCP server over HTTP with OAuth\n  client add <email or JMAP session URL> --client-id ID\n                declare a static OAuth client for the local mode,\n                or for the HTTP mode with --http --public-url URL\n  admin-token   print the token of the /admin page\n  healthcheck   exit 0 when the local HTTP server answers /healthz\n\nFlags (also read from %s<FLAG_NAME>):\n", EnvPrefix)
+		fmt.Fprintf(stderr, "Usage: jmap-mcp [stdio|serve|proxy|client add|admin-token|healthcheck|version] [flags]\n\n  stdio         MCP server on standard input and output (default)\n  serve         MCP server over HTTP with OAuth\n  proxy         MCP server over HTTP without credentials: each client sends its own mail-server token\n  client add <email or JMAP session URL> --client-id ID\n                declare a static OAuth client for the local mode,\n                or for the HTTP mode with --http --public-url URL\n  admin-token   print the token of the /admin page\n  healthcheck   exit 0 when the local HTTP server answers /healthz\n\nFlags (also read from %s<FLAG_NAME>):\n", EnvPrefix)
 		fs.VisitAll(func(f *flag.Flag) {
 			if !strings.HasPrefix(f.Name, "dev-") {
 				fmt.Fprintf(stderr, "  --%s\n    \t%s\n", f.Name, f.Usage)
@@ -130,7 +130,8 @@ func Parse(args []string, stderr io.Writer) (*Config, error) {
 	if err := c.checkSessionURL(); err != nil {
 		return nil, err
 	}
-	if c.DataDir == "" {
+	// The proxy keeps no state, so it must start without one, as a system service with no home does.
+	if c.DataDir == "" && c.Command != "proxy" {
 		dir, err := os.UserConfigDir()
 		if err != nil {
 			return nil, fmt.Errorf("no data directory: pass --data-dir (%w)", err)
@@ -146,6 +147,9 @@ func (c *Config) staticToken(tokenFile string) error {
 	envToken := strings.TrimSpace(os.Getenv(EnvPrefix + "TOKEN"))
 	if tokenFile == "" && envToken == "" {
 		return nil
+	}
+	if c.Command == "proxy" {
+		return errors.New("proxy holds no credential: each MCP client sends its own token; unset the static token")
 	}
 	if c.Command != "" && c.Command != "stdio" {
 		return fmt.Errorf("a static token only works in the local mode (stdio), not with %q", c.Command)
@@ -172,6 +176,13 @@ func (c *Config) staticToken(tokenFile string) error {
 // A URL without a token pins the bridge to it, and its host may be on a private network,
 // so --allow-private-networks, which would lift the guard for every host, is refused then.
 func (c *Config) checkSessionURL() error {
+	if c.Command == "proxy" {
+		plainHTTP := c.Net.AllowHTTP && strings.HasPrefix(c.SessionURL, "http://")
+		if !strings.HasPrefix(c.SessionURL, "https://") && !plainHTTP {
+			return errors.New("proxy needs --session-url, the https URL of the JMAP session of the mail server")
+		}
+		return nil
+	}
 	hasToken := c.Token != ""
 	switch {
 	case c.SessionURL == "":

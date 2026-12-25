@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `jmap-mcp proxy`: MCP over stateless HTTP without any stored credential. Each request carries the
+  caller's own mail-server API key, which is checked against the mail server, cached briefly and sent
+  only to the origin of `--session-url`; failed attempts lock a client out.
+
 ## [0.4.0] - 2026-12-20
 
 ### Added
